@@ -1,0 +1,72 @@
+# Sample HL7 messages from Genrui KT 6600 (Hematology Analyzer)
+# Format: VT + HL7 Message + FS + CR (MLLP framing)
+
+# Complete Blood Count - Normal Results
+MSH|^~\&|KT6600|GENRUI|LAB|HOSPITAL|20250110064200||ORU^R01^ORU_R01|CBC001|P|2.5
+PID|1||H24-0009123||JOHNSON^ROBERT^M||19801215|M|||123 Main St^Anytown^ST^12345||555-1234
+OBR|1|CBC001|H24-0009123|CBC^Complete Blood Count^L|||20250110063000|||||||20250110064200||||||F|||||||
+OBX|1|NM|WBC^White Blood Cell Count^L||7.2|10*3/uL|4.5-11.0|N|||F|||20250110064200
+OBX|2|NM|RBC^Red Blood Cell Count^L||4.85|10*6/uL|4.20-5.40|N|||F|||20250110064200
+OBX|3|NM|HGB^Hemoglobin^L||14.8|g/dL|12.0-18.0|N|||F|||20250110064200
+OBX|4|NM|HCT^Hematocrit^L||44.2|%|37.0-52.0|N|||F|||20250110064200
+OBX|5|NM|MCV^Mean Corpuscular Volume^L||91.2|fL|80.0-100.0|N|||F|||20250110064200
+OBX|6|NM|MCH^Mean Corpuscular Hemoglobin^L||30.5|pg|26.0-34.0|N|||F|||20250110064200
+OBX|7|NM|MCHC^Mean Corpuscular Hemoglobin Concentration^L||33.5|g/dL|31.0-37.0|N|||F|||20250110064200
+OBX|8|NM|PLT^Platelet Count^L||285|10*3/uL|150-450|N|||F|||20250110064200
+OBX|9|NM|RDW^Red Cell Distribution Width^L||13.2|%|11.5-14.5|N|||F|||20250110064200
+OBX|10|NM|MPV^Mean Platelet Volume^L||8.5|fL|7.0-11.0|N|||F|||20250110064200
+
+# Anemia Case - Low Values
+MSH|^~\&|KT6600|GENRUI|LAB|HOSPITAL|20250110064700||ORU^R01^ORU_R01|CBC002|P|2.5
+PID|1||H24-0009124||GARCIA^MARIA^L||19651030|F|||456 Oak Ave^Anytown^ST^12345||555-5678
+OBR|1|CBC002|H24-0009124|CBC^Complete Blood Count^L|||20250110064500|||||||20250110064700||||||F|||||||
+OBX|1|NM|WBC^White Blood Cell Count^L||6.8|10*3/uL|4.5-11.0|N|||F|||20250110064700
+OBX|2|NM|RBC^Red Blood Cell Count^L||3.85|10*6/uL|4.20-5.40|L|||F|||20250110064700
+OBX|3|NM|HGB^Hemoglobin^L||9.2|g/dL|12.0-18.0|L|||F|||20250110064700
+OBX|4|NM|HCT^Hematocrit^L||28.5|%|37.0-52.0|L|||F|||20250110064700
+OBX|5|NM|MCV^Mean Corpuscular Volume^L||74.0|fL|80.0-100.0|L|||F|||20250110064700
+OBX|6|NM|MCH^Mean Corpuscular Hemoglobin^L||23.9|pg|26.0-34.0|L|||F|||20250110064700
+OBX|7|NM|MCHC^Mean Corpuscular Hemoglobin Concentration^L||32.3|g/dL|31.0-37.0|N|||F|||20250110064700
+OBX|8|NM|PLT^Platelet Count^L||395|10*3/uL|150-450|N|||F|||20250110064700
+OBX|9|NM|RDW^Red Cell Distribution Width^L||18.5|%|11.5-14.5|H|||F|||20250110064700
+OBX|10|NM|MPV^Mean Platelet Volume^L||7.8|fL|7.0-11.0|N|||F|||20250110064700
+NTE|1|L|Microcytic hypochromic anemia pattern. Iron studies recommended.
+
+# Thrombocytopenia Case - Low Platelet Count
+MSH|^~\&|KT6600|GENRUI|LAB|HOSPITAL|20250110065200||ORU^R01^ORU_R01|CBC003|P|2.5
+PID|1||H24-0009125||THOMPSON^DAVID^J||19900418|M|||789 Pine St^Anytown^ST^12345||555-9012
+OBR|1|CBC003|H24-0009125|CBC^Complete Blood Count^L|||20250110065000|||||||20250110065200||||||F|||||||
+OBX|1|NM|WBC^White Blood Cell Count^L||8.9|10*3/uL|4.5-11.0|N|||F|||20250110065200
+OBX|2|NM|RBC^Red Blood Cell Count^L||4.65|10*6/uL|4.20-5.40|N|||F|||20250110065200
+OBX|3|NM|HGB^Hemoglobin^L||15.2|g/dL|12.0-18.0|N|||F|||20250110065200
+OBX|4|NM|HCT^Hematocrit^L||45.8|%|37.0-52.0|N|||F|||20250110065200
+OBX|5|NM|MCV^Mean Corpuscular Volume^L||98.5|fL|80.0-100.0|N|||F|||20250110065200
+OBX|6|NM|MCH^Mean Corpuscular Hemoglobin^L||32.7|pg|26.0-34.0|N|||F|||20250110065200
+OBX|7|NM|MCHC^Mean Corpuscular Hemoglobin Concentration^L||33.2|g/dL|31.0-37.0|N|||F|||20250110065200
+OBX|8|NM|PLT^Platelet Count^L||95|10*3/uL|150-450|L|||F|||20250110065200
+OBX|9|NM|RDW^Red Cell Distribution Width^L||12.8|%|11.5-14.5|N|||F|||20250110065200
+OBX|10|NM|MPV^Mean Platelet Volume^L||11.2|fL|7.0-11.0|H|||F|||20250110065200
+NTE|1|L|Thrombocytopenia detected. Manual platelet count verification recommended.
+
+# Leukocytosis Case - High White Blood Cell Count
+MSH|^~\&|KT6600|GENRUI|LAB|HOSPITAL|20250110065700||ORU^R01^ORU_R01|CBC004|P|2.5
+PID|1||H24-0009126||WILSON^LINDA^K||19750622|F|||321 Elm Dr^Anytown^ST^12345||555-3456
+OBR|1|CBC004|H24-0009126|CBC^Complete Blood Count^L|||20250110065500|||||||20250110065700||||||F|||||||
+OBX|1|NM|WBC^White Blood Cell Count^L||16.8|10*3/uL|4.5-11.0|H|||F|||20250110065700
+OBX|2|NM|RBC^Red Blood Cell Count^L||4.92|10*6/uL|4.20-5.40|N|||F|||20250110065700
+OBX|3|NM|HGB^Hemoglobin^L||14.5|g/dL|12.0-18.0|N|||F|||20250110065700
+OBX|4|NM|HCT^Hematocrit^L||43.8|%|37.0-52.0|N|||F|||20250110065700
+OBX|5|NM|MCV^Mean Corpuscular Volume^L||89.0|fL|80.0-100.0|N|||F|||20250110065700
+OBX|6|NM|MCH^Mean Corpuscular Hemoglobin^L||29.5|pg|26.0-34.0|N|||F|||20250110065700
+OBX|7|NM|MCHC^Mean Corpuscular Hemoglobin Concentration^L||33.1|g/dL|31.0-37.0|N|||F|||20250110065700
+OBX|8|NM|PLT^Platelet Count^L||425|10*3/uL|150-450|N|||F|||20250110065700
+OBX|9|NM|RDW^Red Cell Distribution Width^L||13.0|%|11.5-14.5|N|||F|||20250110065700
+OBX|10|NM|MPV^Mean Platelet Volume^L||8.9|fL|7.0-11.0|N|||F|||20250110065700
+
+# Differential Count with Abnormal Values
+OBX|11|NM|NEUT^Neutrophils^L||78.5|%|50.0-70.0|H|||F|||20250110065700
+OBX|12|NM|LYMPH^Lymphocytes^L||15.2|%|20.0-40.0|L|||F|||20250110065700
+OBX|13|NM|MONO^Monocytes^L||4.8|%|2.0-8.0|N|||F|||20250110065700
+OBX|14|NM|EOS^Eosinophils^L||1.2|%|1.0-4.0|N|||F|||20250110065700
+OBX|15|NM|BASO^Basophils^L||0.3|%|0.5-1.0|N|||F|||20250110065700
+NTE|1|L|Neutrophilia with left shift. Clinical correlation recommended.

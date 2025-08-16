@@ -1,0 +1,41 @@
+# Sample ASTM messages from Snibe Maglumi 600 (Immunoassay Analyzer)
+# Format: STX + Frame + Record + ETX + LRC Checksum
+
+# Header Record
+H|\^&|||MAGLUMI^600^1.0^LAB||||||||20250110064000||
+
+# Patient Record  
+P|1||A24-0009123||DOE^JANE^M||19850315|F|||||||||||||||||||
+
+# Order Record
+O|1|A24-0009123|^TSH^Thyroid Stimulating Hormone|R|20250110063000||||||||Serum|||||||||
+
+# Result Records
+R|1|^TSH^Thyroid Stimulating Hormone|2.14|mIU/L|0.27-4.2|N||F||MAGLUMI600|20250110064200|OP07|
+R|2|^FT4^Free Thyroxine|1.32|ng/dL|0.93-1.70|N||F||MAGLUMI600|20250110064200|OP07|
+R|3|^FT3^Free Triiodothyronine|3.45|pg/mL|2.00-4.40|N||F||MAGLUMI600|20250110064200|OP07|
+
+# Comment Record (optional)
+C|1|I|Sample processed normally|
+
+# Termination Record
+L|1|N|
+
+# Second sample - High TSH result
+H|\^&|||MAGLUMI^600^1.0^LAB||||||||20250110064500||
+P|1||A24-0009124||SMITH^JOHN^R||19750822|M|||||||||||||||||||
+O|1|A24-0009124|^TSH^Thyroid Stimulating Hormone|R|20250110064300||||||||Serum|||||||||
+R|1|^TSH^Thyroid Stimulating Hormone|8.45|mIU/L|0.27-4.2|H||F||MAGLUMI600|20250110064500|OP07|
+C|1|I|Elevated TSH - suggest repeat|
+L|1|N|
+
+# Third sample - Multiple hormones
+H|\^&|||MAGLUMI^600^1.0^LAB||||||||20250110065000||
+P|1||A24-0009125||BROWN^MARY^S||19921205|F|||||||||||||||||||
+O|1|A24-0009125|^MULTI^Hormone Panel|R|20250110064800||||||||Serum|||||||||
+R|1|^TSH^Thyroid Stimulating Hormone|1.85|mIU/L|0.27-4.2|N||F||MAGLUMI600|20250110065000|OP07|
+R|2|^FT4^Free Thyroxine|1.15|ng/dL|0.93-1.70|N||F||MAGLUMI600|20250110065000|OP07|
+R|3|^LH^Luteinizing Hormone|12.5|mIU/mL|2.4-12.6|N||F||MAGLUMI600|20250110065000|OP07|
+R|4|^FSH^Follicle Stimulating Hormone|8.2|mIU/mL|3.5-12.5|N||F||MAGLUMI600|20250110065000|OP07|
+R|5|^PROG^Progesterone|15.2|ng/mL|0.2-25.0|N||F||MAGLUMI600|20250110065000|OP07|
+L|1|N|

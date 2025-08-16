@@ -1,0 +1,405 @@
+{
+  "version": "1.0",
+  "createdAt": "2025-01-10T00:00:00Z",
+  "lastModified": "2025-01-10T00:00:00Z",
+  "devices": [
+    {
+      "deviceModel": "Maglumi600",
+      "manufacturer": "Snibe",
+      "version": "1.0",
+      "lastUpdated": "2025-01-10T00:00:00Z",
+      "allowPassThrough": true,
+      "defaultCategory": "Immunology",
+      "mappings": [
+        {
+          "vendorCode": "TSH",
+          "biomedixCode": "TSH",
+          "testName": "Thyroid Stimulating Hormone",
+          "category": "Endocrinology",
+          "standardUnits": "mIU/L",
+          "referenceRange": "0.27-4.2",
+          "criticalValues": {
+            "criticalLow": 0.1,
+            "criticalHigh": 20.0,
+            "panicLow": 0.05,
+            "panicHigh": 50.0
+          },
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "FT4",
+          "biomedixCode": "FT4",
+          "testName": "Free Thyroxine",
+          "category": "Endocrinology",
+          "standardUnits": "ng/dL",
+          "referenceRange": "0.93-1.70",
+          "criticalValues": {
+            "criticalLow": 0.5,
+            "criticalHigh": 3.0
+          },
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "FT3",
+          "biomedixCode": "FT3",
+          "testName": "Free Triiodothyronine",
+          "category": "Endocrinology",
+          "standardUnits": "pg/mL",
+          "referenceRange": "2.00-4.40",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "LH",
+          "biomedixCode": "LH",
+          "testName": "Luteinizing Hormone",
+          "category": "Reproductive Endocrinology",
+          "standardUnits": "mIU/mL",
+          "referenceRange": "2.4-12.6",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "FSH",
+          "biomedixCode": "FSH",
+          "testName": "Follicle Stimulating Hormone",
+          "category": "Reproductive Endocrinology",
+          "standardUnits": "mIU/mL",
+          "referenceRange": "3.5-12.5",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "PROG",
+          "biomedixCode": "PROG",
+          "testName": "Progesterone",
+          "category": "Reproductive Endocrinology",
+          "standardUnits": "ng/mL",
+          "referenceRange": "0.2-25.0",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "BETA-HCG",
+          "biomedixCode": "BHCG",
+          "testName": "Beta Human Chorionic Gonadotropin",
+          "category": "Reproductive Endocrinology",
+          "standardUnits": "mIU/mL",
+          "referenceRange": "<5.0",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "deviceModel": "Biossays240Plus",
+      "manufacturer": "Snibe",
+      "version": "1.0",
+      "lastUpdated": "2025-01-10T00:00:00Z",
+      "allowPassThrough": true,
+      "defaultCategory": "Chemistry",
+      "mappings": [
+        {
+          "vendorCode": "GLU",
+          "biomedixCode": "GLUC",
+          "testName": "Glucose",
+          "category": "Chemistry",
+          "standardUnits": "mg/dL",
+          "referenceRange": "70-100",
+          "criticalValues": {
+            "criticalLow": 40.0,
+            "criticalHigh": 400.0,
+            "panicLow": 20.0,
+            "panicHigh": 600.0
+          },
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "BUN",
+          "biomedixCode": "BUN",
+          "testName": "Blood Urea Nitrogen",
+          "category": "Chemistry",
+          "standardUnits": "mg/dL",
+          "referenceRange": "7-20",
+          "criticalValues": {
+            "criticalHigh": 100.0
+          },
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "CREA",
+          "biomedixCode": "CREAT",
+          "testName": "Creatinine",
+          "category": "Chemistry",
+          "standardUnits": "mg/dL",
+          "referenceRange": "0.6-1.2",
+          "criticalValues": {
+            "criticalHigh": 10.0
+          },
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "ALT",
+          "biomedixCode": "ALT",
+          "testName": "Alanine Aminotransferase",
+          "category": "Liver Function",
+          "standardUnits": "U/L",
+          "referenceRange": "7-56",
+          "criticalValues": {
+            "criticalHigh": 1000.0
+          },
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "AST",
+          "biomedixCode": "AST",
+          "testName": "Aspartate Aminotransferase",
+          "category": "Liver Function",
+          "standardUnits": "U/L",
+          "referenceRange": "10-40",
+          "criticalValues": {
+            "criticalHigh": 1000.0
+          },
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "TBIL",
+          "biomedixCode": "TBILI",
+          "testName": "Total Bilirubin",
+          "category": "Liver Function",
+          "standardUnits": "mg/dL",
+          "referenceRange": "0.3-1.2",
+          "criticalValues": {
+            "criticalHigh": 20.0
+          },
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "CHOL",
+          "biomedixCode": "CHOL",
+          "testName": "Total Cholesterol",
+          "category": "Lipid Panel",
+          "standardUnits": "mg/dL",
+          "referenceRange": "<200",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "HDL",
+          "biomedixCode": "HDL",
+          "testName": "HDL Cholesterol",
+          "category": "Lipid Panel",
+          "standardUnits": "mg/dL",
+          "referenceRange": ">40",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "TG",
+          "biomedixCode": "TRIG",
+          "testName": "Triglycerides",
+          "category": "Lipid Panel",
+          "standardUnits": "mg/dL",
+          "referenceRange": "<150",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "deviceModel": "GenruiKT6600",
+      "manufacturer": "Genrui",
+      "version": "1.0",
+      "lastUpdated": "2025-01-10T00:00:00Z",
+      "allowPassThrough": true,
+      "defaultCategory": "Hematology",
+      "mappings": [
+        {
+          "vendorCode": "WBC",
+          "biomedixCode": "WBC",
+          "testName": "White Blood Cell Count",
+          "category": "Hematology",
+          "standardUnits": "10*3/uL",
+          "referenceRange": "4.5-11.0",
+          "criticalValues": {
+            "criticalLow": 1.0,
+            "criticalHigh": 50.0
+          },
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "RBC",
+          "biomedixCode": "RBC",
+          "testName": "Red Blood Cell Count",
+          "category": "Hematology",
+          "standardUnits": "10*6/uL",
+          "referenceRange": "4.20-5.40",
+          "criticalValues": {
+            "criticalLow": 2.0,
+            "criticalHigh": 7.0
+          },
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "HGB",
+          "biomedixCode": "HGB",
+          "testName": "Hemoglobin",
+          "category": "Hematology",
+          "standardUnits": "g/dL",
+          "referenceRange": "12.0-18.0",
+          "criticalValues": {
+            "criticalLow": 6.0,
+            "criticalHigh": 20.0
+          },
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "HCT",
+          "biomedixCode": "HCT",
+          "testName": "Hematocrit",
+          "category": "Hematology",
+          "standardUnits": "%",
+          "referenceRange": "37.0-52.0",
+          "criticalValues": {
+            "criticalLow": 18.0,
+            "criticalHigh": 60.0
+          },
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "PLT",
+          "biomedixCode": "PLT",
+          "testName": "Platelet Count",
+          "category": "Hematology",
+          "standardUnits": "10*3/uL",
+          "referenceRange": "150-450",
+          "criticalValues": {
+            "criticalLow": 20.0,
+            "criticalHigh": 1000.0
+          },
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "MCV",
+          "biomedixCode": "MCV",
+          "testName": "Mean Corpuscular Volume",
+          "category": "Hematology",
+          "standardUnits": "fL",
+          "referenceRange": "80.0-100.0",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "MCH",
+          "biomedixCode": "MCH",
+          "testName": "Mean Corpuscular Hemoglobin",
+          "category": "Hematology",
+          "standardUnits": "pg",
+          "referenceRange": "26.0-34.0",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "MCHC",
+          "biomedixCode": "MCHC",
+          "testName": "Mean Corpuscular Hemoglobin Concentration",
+          "category": "Hematology",
+          "standardUnits": "g/dL",
+          "referenceRange": "31.0-37.0",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "RDW",
+          "biomedixCode": "RDW",
+          "testName": "Red Cell Distribution Width",
+          "category": "Hematology",
+          "standardUnits": "%",
+          "referenceRange": "11.5-14.5",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "MPV",
+          "biomedixCode": "MPV",
+          "testName": "Mean Platelet Volume",
+          "category": "Hematology",
+          "standardUnits": "fL",
+          "referenceRange": "7.0-11.0",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "NEUT",
+          "biomedixCode": "NEUT",
+          "testName": "Neutrophils",
+          "category": "Hematology Differential",
+          "standardUnits": "%",
+          "referenceRange": "50.0-70.0",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "LYMPH",
+          "biomedixCode": "LYMPH",
+          "testName": "Lymphocytes",
+          "category": "Hematology Differential",
+          "standardUnits": "%",
+          "referenceRange": "20.0-40.0",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "MONO",
+          "biomedixCode": "MONO",
+          "testName": "Monocytes",
+          "category": "Hematology Differential",
+          "standardUnits": "%",
+          "referenceRange": "2.0-8.0",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "EOS",
+          "biomedixCode": "EOS",
+          "testName": "Eosinophils",
+          "category": "Hematology Differential",
+          "standardUnits": "%",
+          "referenceRange": "1.0-4.0",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        },
+        {
+          "vendorCode": "BASO",
+          "biomedixCode": "BASO",
+          "testName": "Basophils",
+          "category": "Hematology Differential",
+          "standardUnits": "%",
+          "referenceRange": "0.5-1.0",
+          "isActive": true,
+          "lastUpdated": "2025-01-10T00:00:00Z"
+        }
+      ]
+    }
+  ],
+  "globalSettings": {
+    "defaultPassThrough": true,
+    "validateUnits": true,
+    "enforceReferenceRanges": false,
+    "logUnmappedCodes": true,
+    "autoUpdateMappings": false
+  }
+}

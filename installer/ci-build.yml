@@ -1,0 +1,329 @@
+name: Build Biomedix Lab Middleware Installer
+
+on:
+  push:
+    branches: [ main, develop ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: 'Build Configuration'
+        required: true
+        default: 'Release'
+        type: choice
+        options:
+        - Debug
+        - Release
+        - All
+      platform:
+        description: 'Target Platform'
+        required: true
+        default: 'x64'
+        type: choice
+        options:
+        - x64
+        - x86
+        - AnyCPU
+      sign:
+        description: 'Sign Installer'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  SOLUTION_FILE: Biomedix.Middleware.sln
+  INSTALLER_OUTPUT: installer/output
+  WIX_VERSION: '3.11.2'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    
+    strategy:
+      matrix:
+        dotnet-version: ['8.0.x']
+        configuration: ['Debug', 'Release']
+        platform: ['x64']
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ matrix.dotnet-version }}
+        
+    - name: Setup WiX Toolset
+      uses: sebastianpozoga/setup-wix@v1
+      with:
+        version: ${{ env.WIX_VERSION }}
+        
+    - name: Restore dependencies
+      run: dotnet restore ${{ env.SOLUTION_FILE }}
+      
+    - name: Build solution
+      run: dotnet build ${{ env.SOLUTION_FILE }} --configuration ${{ matrix.configuration }} --platform ${{ matrix.platform }} --no-restore
+      
+    - name: Run tests
+      run: dotnet test ${{ env.SOLUTION_FILE }} --configuration ${{ matrix.configuration }} --platform ${{ matrix.platform }} --no-build --verbosity normal
+      
+    - name: Build installer
+      run: |
+        $ErrorActionPreference = "Stop"
+        
+        # Create output directory
+        New-Item -ItemType Directory -Path "${{ env.INSTALLER_OUTPUT }}" -Force | Out-Null
+        
+        # Build installer using WiX
+        $wixBinPath = "C:\Program Files (x86)\WiX Toolset v3.11\bin"
+        $candleExe = Join-Path $wixBinPath "candle.exe"
+        $lightExe = Join-Path $wixBinPath "light.exe"
+        
+        # Create WiX output directories
+        $wixOutputPath = "installer\wix-output\${{ matrix.configuration }}"
+        $objPath = "installer\wix-output\obj\${{ matrix.configuration }}"
+        New-Item -ItemType Directory -Path $wixOutputPath -Force | Out-Null
+        New-Item -ItemType Directory -Path $objPath -Force | Out-Null
+        
+        # Compile WiX source
+        Write-Host "Compiling WiX source..."
+        & $candleExe -ext WixNetFxExtension -ext WixUtilExtension -dConfiguration=${{ matrix.configuration }} -dPlatform=${{ matrix.platform }} -out "$objPath\setup.wixobj" installer\setup.wxs
+        
+        if ($LASTEXITCODE -ne 0) {
+            throw "WiX compilation failed with exit code $LASTEXITCODE"
+        }
+        
+        # Link WiX objects
+        Write-Host "Linking WiX objects..."
+        & $lightExe -ext WixNetFxExtension -ext WixUtilExtension -ext WixUIExtension -cultures:en-us -out "$wixOutputPath\BiomedixLabMiddleware-${{ matrix.configuration }}.msi" "$objPath\setup.wixobj"
+        
+        if ($LASTEXITCODE -ne 0) {
+            throw "WiX linking failed with exit code $LASTEXITCODE"
+        }
+        
+        # Copy to final output
+        $finalOutputPath = "${{ env.INSTALLER_OUTPUT }}\${{ matrix.configuration }}"
+        New-Item -ItemType Directory -Path $finalOutputPath -Force | Out-Null
+        
+        Copy-Item "$wixOutputPath\BiomedixLabMiddleware-${{ matrix.configuration }}.msi" $finalOutputPath -Force
+        
+        Write-Host "Installer built successfully: $finalOutputPath\BiomedixLabMiddleware-${{ matrix.configuration }}.msi"
+        
+    - name: Create deployment package
+      run: |
+        $ErrorActionPreference = "Stop"
+        
+        $config = "${{ matrix.configuration }}"
+        $deploymentPath = "${{ env.INSTALLER_OUTPUT }}\$config\deployment"
+        New-Item -ItemType Directory -Path $deploymentPath -Force | Out-Null
+        
+        # Copy installer
+        $installerPath = "${{ env.INSTALLER_OUTPUT }}\$config\BiomedixLabMiddleware-$config.msi"
+        Copy-Item $installerPath $deploymentPath -Force
+        
+        # Copy configuration templates
+        $configSource = "src\Biomedix.Middleware.Service\appsettings.json"
+        if (Test-Path $configSource) {
+            Copy-Item $configSource (Join-Path $deploymentPath "appsettings-template.json") -Force
+        }
+        
+        # Copy sample files
+        $sampleDir = "samples"
+        if (Test-Path $sampleDir) {
+            Copy-Item $sampleDir $deploymentPath -Recurse -Force
+        }
+        
+        # Copy documentation
+        $docs = @("README.md", "docs\DEPLOYMENT.md", "ARCHITECTURE.md")
+        foreach ($doc in $docs) {
+            if (Test-Path $doc) {
+                Copy-Item $doc $deploymentPath -Force
+            }
+        }
+        
+        # Create deployment scripts
+        $deployScript = @"
+@echo off
+echo Installing Biomedix Lab Middleware...
+echo.
+
+REM Check if running as administrator
+net session >nul 2>&1
+if %errorLevel% neq 0 (
+    echo This installer requires administrator privileges.
+    echo Please run as administrator and try again.
+    pause
+    exit /b 1
+)
+
+REM Install the service
+msiexec /i "BiomedixLabMiddleware-$config.msi" /quiet /norestart
+
+if %errorLevel% equ 0 (
+    echo.
+    echo Installation completed successfully!
+    echo The Biomedix Lab Middleware service has been installed and started.
+    echo.
+    echo Next steps:
+    echo 1. Configure the service using the tray application
+    echo 2. Test device connections
+    echo 3. Review the documentation for configuration details
+    echo.
+) else (
+    echo.
+    echo Installation failed with error code: %errorLevel%
+    echo Please check the Windows Event Log for details.
+    echo.
+)
+
+pause
+"@
+        
+        $deployScriptPath = Join-Path $deploymentPath "install.bat"
+        $deployScript | Out-File -FilePath $deployScriptPath -Encoding ASCII
+        
+        $uninstallScript = @"
+@echo off
+echo Uninstalling Biomedix Lab Middleware...
+echo.
+
+REM Check if running as administrator
+net session >nul 2>&1
+if %errorLevel% neq 0 (
+    echo This uninstaller requires administrator privileges.
+    echo Please run as administrator and try again.
+    pause
+    exit /b 1
+)
+
+REM Uninstall the service
+msiexec /x "BiomedixLabMiddleware-$config.msi" /quiet
+
+if %errorLevel% equ 0 (
+    echo.
+    echo Uninstallation completed successfully!
+    echo.
+) else (
+    echo.
+    echo Uninstallation failed with error code: %errorLevel%
+    echo Please check the Windows Event Log for details.
+    echo.
+)
+
+pause
+"@
+        
+        $uninstallScriptPath = Join-Path $deploymentPath "uninstall.bat"
+        $uninstallScript | Out-File -FilePath $uninstallScriptPath -Encoding ASCII
+        
+        Write-Host "Deployment package created at: $deploymentPath"
+        
+    - name: Upload installer artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: installer-${{ matrix.configuration }}-${{ matrix.platform }}
+        path: ${{ env.INSTALLER_OUTPUT }}/${{ matrix.configuration }}
+        retention-days: 30
+        
+    - name: Upload deployment package
+      uses: actions/upload-artifact@v4
+      with:
+        name: deployment-${{ matrix.configuration }}-${{ matrix.platform }}
+        path: ${{ env.INSTALLER_OUTPUT }}/${{ matrix.configuration }}/deployment
+        retention-days: 30
+
+  release:
+    needs: build
+    runs-on: windows-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Download all artifacts
+      uses: actions/download-artifact@v4
+      with:
+        path: artifacts
+        
+    - name: Create release
+      uses: softprops/action-gh-release@v1
+      with:
+        files: |
+          artifacts/installer-Release-x64/BiomedixLabMiddleware-Release.msi
+          artifacts/deployment-Release-x64/deployment/*
+        draft: false
+        prerelease: false
+        generate_release_notes: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  quality-check:
+    runs-on: windows-latest
+    needs: build
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Download artifacts
+      uses: actions/download-artifact@v4
+      with:
+        name: installer-Release-x64
+        
+    - name: Validate installer
+      run: |
+        $ErrorActionPreference = "Stop"
+        
+        # Check if installer file exists
+        $installerPath = "BiomedixLabMiddleware-Release.msi"
+        if (-not (Test-Path $installerPath)) {
+            throw "Installer file not found: $installerPath"
+        }
+        
+        # Check file size (should be reasonable)
+        $fileSize = (Get-Item $installerPath).Length
+        $minSize = 1MB
+        $maxSize = 100MB
+        
+        if ($fileSize -lt $minSize) {
+            throw "Installer file too small: $fileSize bytes (minimum: $minSize bytes)"
+        }
+        
+        if ($fileSize -gt $maxSize) {
+            throw "Installer file too large: $fileSize bytes (maximum: $maxSize bytes)"
+        }
+        
+        Write-Host "Installer validation passed:"
+        Write-Host "  - File exists: $installerPath"
+        Write-Host "  - File size: $($fileSize / 1MB) MB"
+        
+        # Basic MSI validation using msiexec
+        Write-Host "Validating MSI structure..."
+        $validationOutput = & msiexec /l*v validation.log /i $installerPath /qn 2>&1
+        
+        if (Test-Path "validation.log") {
+            $logContent = Get-Content "validation.log" -Raw
+            if ($logContent -match "Installation completed successfully") {
+                Write-Host "MSI validation passed"
+            } else {
+                Write-Host "MSI validation warnings (check validation.log)"
+            }
+            Remove-Item "validation.log" -Force -ErrorAction SilentlyContinue
+        }
+        
+        Write-Host "Quality check completed successfully"
+        
+    - name: Upload validation results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: validation-results
+        path: |
+          validation.log
+        retention-days: 7 

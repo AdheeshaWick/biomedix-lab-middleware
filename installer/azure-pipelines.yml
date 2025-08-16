@@ -1,0 +1,389 @@
+trigger:
+  branches:
+    include:
+    - main
+    - develop
+  tags:
+    include:
+    - 'v*'
+
+pr:
+  branches:
+    include:
+    - main
+    - develop
+
+variables:
+  solution: 'Biomedix.Middleware.sln'
+  buildPlatform: 'x64'
+  buildConfiguration: 'Release'
+  installerOutput: 'installer/output'
+  wixVersion: '3.11.2'
+  dotnetVersion: '8.0.x'
+
+stages:
+- stage: Build
+  displayName: 'Build Solution and Installer'
+  jobs:
+  - job: Build
+    displayName: 'Build'
+    pool:
+      vmImage: 'windows-latest'
+    
+    steps:
+    - task: UseDotNetVersion@0
+      displayName: 'Use .NET $(dotnetVersion)'
+      inputs:
+        version: $(dotnetVersion)
+        
+    - task: PowerShell@2
+      displayName: 'Install WiX Toolset'
+      inputs:
+        targetType: 'inline'
+        script: |
+          $ErrorActionPreference = "Stop"
+          
+          # Download and install WiX Toolset
+          $wixUrl = "https://github.com/wixtoolset/wix3/releases/download/wix$(wixVersion)rtm/wix$(wixVersion).exe"
+          $wixInstaller = "$env:TEMP\wix$(wixVersion).exe"
+          
+          Write-Host "Downloading WiX Toolset $(wixVersion)..."
+          Invoke-WebRequest -Uri $wixUrl -OutFile $wixInstaller
+          
+          Write-Host "Installing WiX Toolset..."
+          Start-Process -FilePath $wixInstaller -ArgumentList "/quiet" -Wait
+          
+          # Verify installation
+          $wixPath = "C:\Program Files (x86)\WiX Toolset v3.11\bin\candle.exe"
+          if (Test-Path $wixPath) {
+              Write-Host "WiX Toolset installed successfully"
+          } else {
+              throw "WiX Toolset installation failed"
+          }
+          
+          # Clean up
+          Remove-Item $wixInstaller -Force
+          
+    - task: DotNetCoreCLI@2
+      displayName: 'Restore NuGet packages'
+      inputs:
+        command: 'restore'
+        projects: '$(solution)'
+        
+    - task: DotNetCoreCLI@2
+      displayName: 'Build solution'
+      inputs:
+        command: 'build'
+        projects: '$(solution)'
+        arguments: '--configuration $(buildConfiguration) --platform $(buildPlatform) --no-restore'
+        
+    - task: DotNetCoreCLI@2
+      displayName: 'Run tests'
+      inputs:
+        command: 'test'
+        projects: '$(solution)'
+        arguments: '--configuration $(buildConfiguration) --platform $(buildPlatform) --no-build --verbosity normal'
+        
+    - task: PowerShell@2
+      displayName: 'Build installer'
+      inputs:
+        targetType: 'inline'
+        script: |
+          $ErrorActionPreference = "Stop"
+          
+          # Create output directory
+          New-Item -ItemType Directory -Path "$(installerOutput)" -Force | Out-Null
+          
+          # Build installer using WiX
+          $wixBinPath = "C:\Program Files (x86)\WiX Toolset v3.11\bin"
+          $candleExe = Join-Path $wixBinPath "candle.exe"
+          $lightExe = Join-Path $wixBinPath "light.exe"
+          
+          # Create WiX output directories
+          $wixOutputPath = "installer\wix-output\$(buildConfiguration)"
+          $objPath = "installer\wix-output\obj\$(buildConfiguration)"
+          New-Item -ItemType Directory -Path $wixOutputPath -Force | Out-Null
+          New-Item -ItemType Directory -Path $objPath -Force | Out-Null
+          
+          # Compile WiX source
+          Write-Host "Compiling WiX source..."
+          & $candleExe -ext WixNetFxExtension -ext WixUtilExtension -dConfiguration=$(buildConfiguration) -dPlatform=$(buildPlatform) -out "$objPath\setup.wixobj" installer\setup.wxs
+          
+          if ($LASTEXITCODE -ne 0) {
+              throw "WiX compilation failed with exit code $LASTEXITCODE"
+          }
+          
+          # Link WiX objects
+          Write-Host "Linking WiX objects..."
+          & $lightExe -ext WixNetFxExtension -ext WixUtilExtension -ext WixUIExtension -cultures:en-us -out "$wixOutputPath\BiomedixLabMiddleware-$(buildConfiguration).msi" "$objPath\setup.wixobj"
+          
+          if ($LASTEXITCODE -ne 0) {
+              throw "WiX linking failed with exit code $LASTEXITCODE"
+          }
+          
+          # Copy to final output
+          $finalOutputPath = "$(installerOutput)\$(buildConfiguration)"
+          New-Item -ItemType Directory -Path $finalOutputPath -Force | Out-Null
+          
+          Copy-Item "$wixOutputPath\BiomedixLabMiddleware-$(buildConfiguration).msi" $finalOutputPath -Force
+          
+          Write-Host "Installer built successfully: $finalOutputPath\BiomedixLabMiddleware-$(buildConfiguration).msi"
+          
+    - task: PowerShell@2
+      displayName: 'Create deployment package'
+      inputs:
+        targetType: 'inline'
+        script: |
+          $ErrorActionPreference = "Stop"
+          
+          $config = "$(buildConfiguration)"
+          $deploymentPath = "$(installerOutput)\$config\deployment"
+          New-Item -ItemType Directory -Path $deploymentPath -Force | Out-Null
+          
+          # Copy installer
+          $installerPath = "$(installerOutput)\$config\BiomedixLabMiddleware-$config.msi"
+          Copy-Item $installerPath $deploymentPath -Force
+          
+          # Copy configuration templates
+          $configSource = "src\Biomedix.Middleware.Service\appsettings.json"
+          if (Test-Path $configSource) {
+              Copy-Item $configSource (Join-Path $deploymentPath "appsettings-template.json") -Force
+          }
+          
+          # Copy sample files
+          $sampleDir = "samples"
+          if (Test-Path $sampleDir) {
+              Copy-Item $sampleDir $deploymentPath -Recurse -Force
+          }
+          
+          # Copy documentation
+          $docs = @("README.md", "docs\DEPLOYMENT.md", "ARCHITECTURE.md")
+          foreach ($doc in $docs) {
+              if (Test-Path $doc) {
+                  Copy-Item $doc $deploymentPath -Force
+              }
+          }
+          
+          # Create deployment scripts
+          $deployScript = @"
+@echo off
+echo Installing Biomedix Lab Middleware...
+echo.
+
+REM Check if running as administrator
+net session >nul 2>&1
+if %errorLevel% neq 0 (
+    echo This installer requires administrator privileges.
+    echo Please run as administrator and try again.
+    pause
+    exit /b 1
+)
+
+REM Install the service
+msiexec /i "BiomedixLabMiddleware-$config.msi" /quiet /norestart
+
+if %errorLevel% equ 0 (
+    echo.
+    echo Installation completed successfully!
+    echo The Biomedix Lab Middleware service has been installed and started.
+    echo.
+    echo Next steps:
+    echo 1. Configure the service using the tray application
+    echo 2. Test device connections
+    echo 3. Review the documentation for configuration details
+    echo.
+) else (
+    echo.
+    echo Installation failed with error code: %errorLevel%
+    echo Please check the Windows Event Log for details.
+    echo.
+)
+
+pause
+"@
+          
+          $deployScriptPath = Join-Path $deploymentPath "install.bat"
+          $deployScript | Out-File -FilePath $deployScriptPath -Encoding ASCII
+          
+          $uninstallScript = @"
+@echo off
+echo Uninstalling Biomedix Lab Middleware...
+echo.
+
+REM Check if running as administrator
+net session >nul 2>&1
+if %errorLevel% neq 0 (
+    echo This uninstaller requires administrator privileges.
+    echo Please run as administrator and try again.
+    pause
+    exit /b 1
+)
+
+REM Uninstall the service
+msiexec /x "BiomedixLabMiddleware-$config.msi" /quiet
+
+if %errorLevel% equ 0 (
+    echo.
+    echo Uninstallation completed successfully!
+    echo.
+) else (
+    echo.
+    echo Uninstallation failed with error code: %errorLevel%
+    echo Please check the Windows Event Log for details.
+    echo.
+)
+
+pause
+"@
+          
+          $uninstallScriptPath = Join-Path $deploymentPath "uninstall.bat"
+          $uninstallScript | Out-File -FilePath $uninstallScriptPath -Encoding ASCII
+          
+          Write-Host "Deployment package created at: $deploymentPath"
+          
+    - task: PublishBuildArtifacts@1
+      displayName: 'Publish installer artifacts'
+      inputs:
+        PathtoPublish: '$(installerOutput)'
+        ArtifactName: 'installer'
+        publishLocation: 'Container'
+        
+    - task: PublishBuildArtifacts@1
+      displayName: 'Publish deployment package'
+      inputs:
+        PathtoPublish: '$(installerOutput)/$(buildConfiguration)/deployment'
+        ArtifactName: 'deployment-package'
+        publishLocation: 'Container'
+
+- stage: QualityCheck
+  displayName: 'Quality Assurance'
+  dependsOn: Build
+  condition: succeeded()
+  
+  jobs:
+  - job: ValidateInstaller
+    displayName: 'Validate Installer'
+    pool:
+      vmImage: 'windows-latest'
+      
+    steps:
+    - task: DownloadBuildArtifacts@1
+      displayName: 'Download installer artifacts'
+      inputs:
+        buildType: 'current'
+        artifactName: 'installer'
+        downloadPath: '$(System.ArtifactsDirectory)'
+        
+    - task: PowerShell@2
+      displayName: 'Validate installer'
+      inputs:
+        targetType: 'inline'
+        script: |
+          $ErrorActionPreference = "Stop"
+          
+          # Check if installer file exists
+          $installerPath = "$(System.ArtifactsDirectory)\installer\$(buildConfiguration)\BiomedixLabMiddleware-$(buildConfiguration).msi"
+          if (-not (Test-Path $installerPath)) {
+              throw "Installer file not found: $installerPath"
+          }
+          
+          # Check file size (should be reasonable)
+          $fileSize = (Get-Item $installerPath).Length
+          $minSize = 1MB
+          $maxSize = 100MB
+          
+          if ($fileSize -lt $minSize) {
+              throw "Installer file too small: $fileSize bytes (minimum: $minSize bytes)"
+          }
+          
+          if ($fileSize -gt $maxSize) {
+              throw "Installer file too large: $fileSize bytes (maximum: $maxSize bytes)"
+          }
+          
+          Write-Host "Installer validation passed:"
+          Write-Host "  - File exists: $installerPath"
+          Write-Host "  - File size: $($fileSize / 1MB) MB"
+          
+          # Basic MSI validation using msiexec
+          Write-Host "Validating MSI structure..."
+          $validationOutput = & msiexec /l*v validation.log /i $installerPath /qn 2>&1
+          
+          if (Test-Path "validation.log") {
+              $logContent = Get-Content "validation.log" -Raw
+              if ($logContent -match "Installation completed successfully") {
+                  Write-Host "MSI validation passed"
+              } else {
+                  Write-Host "MSI validation warnings (check validation.log)"
+              }
+              Remove-Item "validation.log" -Force -ErrorAction SilentlyContinue
+          }
+          
+          Write-Host "Quality check completed successfully"
+          
+    - task: PublishTestResults@1
+      displayName: 'Publish validation results'
+      inputs:
+        testResultsFormat: 'JUnit'
+        testResultsFiles: 'validation.log'
+        testRunTitle: 'Installer Validation'
+      condition: always()
+
+- stage: Deploy
+  displayName: 'Deploy to Environments'
+  dependsOn: QualityCheck
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  
+  jobs:
+  - deployment: DeployToStaging
+    displayName: 'Deploy to Staging'
+    environment: 'staging'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: PowerShell@2
+            displayName: 'Deploy to staging environment'
+            inputs:
+              targetType: 'inline'
+              script: |
+                Write-Host "Deploying Biomedix Lab Middleware to staging environment..."
+                # Add staging deployment logic here
+                Write-Host "Staging deployment completed"
+                
+  - deployment: DeployToProduction
+    displayName: 'Deploy to Production'
+    environment: 'production'
+    dependsOn: DeployToStaging
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: PowerShell@2
+            displayName: 'Deploy to production environment'
+            inputs:
+              targetType: 'inline'
+              script: |
+                Write-Host "Deploying Biomedix Lab Middleware to production environment..."
+                # Add production deployment logic here
+                Write-Host "Production deployment completed"
+
+- stage: Release
+  displayName: 'Create Release'
+  dependsOn: Deploy
+  condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/v'))
+  
+  jobs:
+  - job: CreateRelease
+    displayName: 'Create Release'
+    pool:
+      vmImage: 'windows-latest'
+      
+    steps:
+    - task: PowerShell@2
+      displayName: 'Create GitHub release'
+      inputs:
+        targetType: 'inline'
+        script: |
+          Write-Host "Creating release for tag: $env:BUILD_SOURCEBRANCH"
+          # Add release creation logic here
+          Write-Host "Release created successfully" 

@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
+     xmlns:util="http://schemas.microsoft.com/wix/UtilExtension"
+     xmlns:net="http://schemas.microsoft.com/wix/NetFxExtension">
+
+    <!-- Product Information -->
+    <Product Id="*" 
+             Name="Biomedix Lab Middleware" 
+             Language="1033" 
+             Version="1.0.0.0" 
+             Manufacturer="Health Axis Technologies" 
+             UpgradeCode="B8A7C3D2-E1F0-4A5B-9C8D-7E6F5A4B3C2D"
+             Description="Laboratory middleware for connecting medical analyzers to Biomedix API">
+
+        <!-- Package Information -->
+        <Package Id="*" 
+                Name="BiomedixLabMiddleware.msi" 
+                Description="Biomedix Lab Middleware Installation Package"
+                Comments="This package installs the Biomedix Lab Middleware service and configuration tools"
+                Manufacturer="Health Axis Technologies"
+                InstallerVersion="200"
+                Compressed="yes"
+                InstallScope="perMachine"
+                InstallPrivileges="elevated" />
+
+        <!-- Media Information -->
+        <Media Id="1" Cabinet="BiomedixLabMiddleware.cab" EmbedCab="yes" />
+
+        <!-- Major Upgrade -->
+        <MajorUpgrade DowngradeErrorMessage="A newer version of Biomedix Lab Middleware is already installed." 
+                     Schedule="afterInstallInitialize" />
+
+        <!-- Installer UI -->
+        <UIRef Id="WixUI_InstallDir" />
+        <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+
+        <!-- Prerequisites -->
+        <Property Id="NETFRAMEWORK48">
+            <RegistrySearch Id="NetFramework48" 
+                           Root="HKLM" 
+                           Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" 
+                           Name="Release" 
+                           Type="raw" />
+        </Property>
+        <Condition Message="This application requires .NET Framework 4.8 or later. Please install it and run this installer again.">
+            <![CDATA[Installed OR NETFRAMEWORK48 >= 528040]]>
+        </Condition>
+
+        <!-- Features -->
+        <Feature Id="ProductFeature" 
+                Title="Biomedix Lab Middleware" 
+                Level="1"
+                Description="Core middleware service and components">
+            
+            <!-- Service Component -->
+            <ComponentRef Id="ServiceComponent" />
+            
+            <!-- Tray Application Component -->
+            <ComponentRef Id="TrayAppComponent" />
+            
+            <!-- Configuration Component -->
+            <ComponentRef Id="ConfigComponent" />
+            
+            <!-- Documentation Component -->
+            <ComponentRef Id="DocsComponent" />
+        </Feature>
+
+        <!-- Installation Directory -->
+        <Directory Id="TARGETDIR" Name="SourceDir">
+            <Directory Id="ProgramFilesFolder" Name="PFiles">
+                <Directory Id="INSTALLFOLDER" Name="Biomedix">
+                    <Directory Id="MiddlewareFolder" Name="middleware">
+                        
+                        <!-- Service Executable -->
+                        <Directory Id="ServiceFolder" Name="service">
+                            <Component Id="ServiceComponent" Guid="*">
+                                <File Id="ServiceExe" 
+                                      Name="Biomedix.Middleware.Service.exe" 
+                                      Source="$(var.Biomedix.Middleware.Service.TargetDir)Biomedix.Middleware.Service.exe" 
+                                      KeyPath="yes" />
+                                
+                                <File Id="ServiceConfig" 
+                                      Name="appsettings.json" 
+                                      Source="$(var.Biomedix.Middleware.Service.TargetDir)appsettings.json" />
+                                
+                                <File Id="ServiceDeps" 
+                                      Name="Biomedix.Middleware.Service.deps.json" 
+                                      Source="$(var.Biomedix.Middleware.Service.TargetDir)Biomedix.Middleware.Service.deps.json" />
+                                
+                                <File Id="ServiceRuntime" 
+                                      Name="Biomedix.Middleware.Service.runtimeconfig.json" 
+                                      Source="$(var.Biomedix.Middleware.Service.TargetDir)Biomedix.Middleware.Service.runtimeconfig.json" />
+                                
+                                <!-- Service Installation -->
+                                <ServiceInstall Id="MiddlewareService" 
+                                              Type="ownProcess" 
+                                              Name="BiomedixMiddleware" 
+                                              DisplayName="Biomedix Lab Middleware" 
+                                              Description="Middleware service for laboratory analyzer integration"
+                                              Start="auto" 
+                                              ErrorControl="normal" 
+                                              Account="LocalSystem" />
+                                
+                                <ServiceControl Id="StartMiddlewareService" 
+                                              Start="install" 
+                                              Stop="both" 
+                                              Remove="uninstall" 
+                                              Name="BiomedixMiddleware" 
+                                              Wait="yes" />
+                            </Component>
+                        </Directory>
+
+                        <!-- Tray Application -->
+                        <Directory Id="TrayAppFolder" Name="tray">
+                            <Component Id="TrayAppComponent" Guid="*">
+                                <File Id="TrayAppExe" 
+                                      Name="Biomedix.Middleware.Tray.exe" 
+                                      Source="$(var.Biomedix.Middleware.Tray.TargetDir)Biomedix.Middleware.Tray.exe" 
+                                      KeyPath="yes" />
+                                
+                                <File Id="TrayAppConfig" 
+                                      Name="appsettings.json" 
+                                      Source="$(var.Biomedix.Middleware.Tray.TargetDir)appsettings.json" />
+                                
+                                <File Id="TrayAppDeps" 
+                                      Name="Biomedix.Middleware.Tray.deps.json" 
+                                      Source="$(var.Biomedix.Middleware.Tray.TargetDir)Biomedix.Middleware.Tray.deps.json" />
+                                
+                                <File Id="TrayAppRuntime" 
+                                      Name="Biomedix.Middleware.Tray.runtimeconfig.json" 
+                                      Source="$(var.Biomedix.Middleware.Tray.TargetDir)Biomedix.Middleware.Tray.runtimeconfig.json" />
+                                
+                                <!-- Start Menu Shortcut -->
+                                <Shortcut Id="TrayAppStartMenu" 
+                                         Directory="ProgramMenuDir" 
+                                         Name="Biomedix Lab Middleware" 
+                                         Description="Configuration and monitoring tool for Biomedix Lab Middleware"
+                                         Target="[#TrayAppExe]" 
+                                         WorkingDirectory="TrayAppFolder" />
+                            </Component>
+                        </Directory>
+
+                        <!-- Configuration Files -->
+                        <Directory Id="ConfigFolder" Name="config">
+                            <Component Id="ConfigComponent" Guid="*">
+                                <File Id="DefaultConfig" 
+                                      Name="settings.json" 
+                                      Source="$(var.Biomedix.Middleware.Service.TargetDir)appsettings.json" />
+                                
+                                <File Id="TestCodeMapping" 
+                                      Name="testcode-map.json" 
+                                      Source="samples/testcode-mapping-sample.json" />
+                                
+                                <File Id="SampleConfigs" 
+                                      Name="sample-configs.zip" 
+                                      Source="samples/sample-configs.zip" />
+                            </Component>
+                        </Directory>
+
+                        <!-- Documentation -->
+                        <Directory Id="DocsFolder" Name="docs">
+                            <Component Id="DocsComponent" Guid="*">
+                                <File Id="ReadmeFile" 
+                                      Name="README.md" 
+                                      Source="README.md" />
+                                
+                                <File Id="DeploymentGuide" 
+                                      Name="DEPLOYMENT.md" 
+                                      Source="docs/DEPLOYMENT.md" />
+                                
+                                <File Id="ArchitectureDoc" 
+                                      Name="ARCHITECTURE.md" 
+                                      Source="ARCHITECTURE.md" />
+                            </Component>
+                        </Directory>
+
+                        <!-- Logs Directory -->
+                        <Directory Id="LogsFolder" Name="logs" />
+                        
+                        <!-- Data Directory -->
+                        <Directory Id="DataFolder" Name="data" />
+                        
+                        <!-- Backup Directory -->
+                        <Directory Id="BackupFolder" Name="backup" />
+                    </Directory>
+                </Directory>
+            </Directory>
+
+            <!-- Program Menu -->
+            <Directory Id="ProgramMenuFolder" Name="Programs">
+                <Directory Id="ProgramMenuDir" Name="Biomedix Lab Middleware">
+                    <Component Id="ProgramMenuDir" Guid="*">
+                        <RemoveFolder Id="ProgramMenuDir" On="uninstall" />
+                        <RegistryValue Root="HKCU" Key="Software\Biomedix\LabMiddleware" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+                    </Component>
+                </Directory>
+            </Directory>
+
+            <!-- Desktop Shortcut -->
+            <Directory Id="DesktopFolder" Name="Desktop">
+                <Component Id="DesktopShortcut" Guid="*">
+                    <Shortcut Id="DesktopShortcut" 
+                             Directory="DesktopFolder" 
+                             Name="Biomedix Lab Middleware" 
+                             Description="Configuration and monitoring tool for Biomedix Lab Middleware"
+                             Target="[#TrayAppExe]" 
+                             WorkingDirectory="TrayAppFolder" />
+                    
+                    <RemoveFolder Id="DesktopFolder" On="uninstall" />
+                    <RegistryValue Root="HKCU" Key="Software\Biomedix\LabMiddleware" Name="desktop_shortcut" Type="integer" Value="1" KeyPath="yes" />
+                </Component>
+            </Directory>
+        </Directory>
+
+        <!-- Custom Actions -->
+        <CustomAction Id="CreateDirectories" 
+                     Directory="INSTALLFOLDER" 
+                     ExeCommand="cmd.exe /c mkdir &quot;[INSTALLFOLDER]middleware\logs&quot; &quot;[INSTALLFOLDER]middleware\data&quot; &quot;[INSTALLFOLDER]middleware\backup&quot;" 
+                     Return="check" />
+
+        <CustomAction Id="SetPermissions" 
+                     Directory="INSTALLFOLDER" 
+                     ExeCommand="cmd.exe /c icacls &quot;[INSTALLFOLDER]middleware&quot; /grant &quot;Users&quot;:(OI)(CI)F" 
+                     Return="check" />
+
+        <CustomAction Id="InstallService" 
+                     ExeCommand="[INSTALLFOLDER]middleware\service\Biomedix.Middleware.Service.exe install" 
+                     Return="check" />
+
+        <CustomAction Id="UninstallService" 
+                     ExeCommand="[INSTALLFOLDER]middleware\service\Biomedix.Middleware.Service.exe uninstall" 
+                     Return="check" />
+
+        <!-- Install/Uninstall Sequences -->
+        <InstallExecuteSequence>
+            <Custom Action="CreateDirectories" After="InstallFiles">NOT Installed</Custom>
+            <Custom Action="SetPermissions" After="CreateDirectories">NOT Installed</Custom>
+            <Custom Action="InstallService" After="SetPermissions">NOT Installed</Custom>
+            <Custom Action="UninstallService" Before="RemoveFiles">REMOVE="ALL"</Custom>
+        </InstallExecuteSequence>
+
+        <!-- Properties -->
+        <Property Id="ARPPRODUCTICON" Value="icon.ico" />
+        <Property Id="ARPHELPLINK" Value="https://support.healthaxis.tech" />
+        <Property Id="ARPURLINFOABOUT" Value="https://www.healthaxis.tech" />
+        <Property Id="ARPCONTACT" Value="support@healthaxis.tech" />
+        <Property Id="ARPCOMMENTS" Value="Professional laboratory middleware solution" />
+        <Property Id="ARPSIZE" Value="50" />
+
+        <!-- Launch Application After Install -->
+        <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch Biomedix Lab Middleware Configuration Tool" />
+        <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+        
+        <CustomAction Id="LaunchApplication" 
+                     FileKey="TrayAppExe" 
+                     ExeCommand="" 
+                     Return="asyncNoWait" />
+
+        <UI>
+            <UIRef Id="WixUI_InstallDir" />
+            <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+            
+            <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApplication">WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed</Publish>
+        </UI>
+
+    </Product>
+
+</Wix> 
